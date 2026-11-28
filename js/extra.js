@@ -38,19 +38,31 @@ function petMsg(p){
   return 'Bugün dinlenme günü, birlikte keyif yapalım 😌';
 }
 function petMini(){ const p=petState(); return `<button class="pet-mini ${p.mood}" data-a="petPat" aria-label="${esc(S.pet.name)} ile oyna"><span class="pet-w"><span class="pet-e st${p.st}">${petEmoji(p.st)}</span>${petAccHTML()}</span><span class="pet-b">${esc(petMsg(p))}</span></button>`; }
+// tür/aksesuar seçici: sekme ve kilitli eşyayı "deneme" durumu (kaydedilmez)
+let petTab='type', petTry=null;
 function petCard(){
   const p=petState(), L=p.L, bar=(l,v,h)=>`<div class="pbar"><span>${l}</span><span class="track"><i style="--h:${h};width:${v}%"></i></span><b>%${v}</b></div>`;
-  return `<div class="card glass rise pet-card ${p.mood}" id="petBox" style="--i:2"><div class="chead"><h3>🐾 Evcil Dostun</h3><span class="sub">${p.stage}${p.next?` · Seviye ${p.next[0]}'de ${p.next[1]}`:' · son aşama'}</span></div>
-    <div class="pet-row"><button class="pet-big" data-a="petPat" aria-label="Sev"><span class="pet-e st${p.st}">${petEmoji(p.st)}</span>${petAccHTML()}${petKindHTML(p.st)}${p.mood==='sad'?'<span class="pet-fx">💧</span>':p.mood==='happy'?'<span class="pet-fx">💕</span>':''}</button>
-      <div style="flex:1;min-width:200px"><input class="pet-name" data-pet="name" value="${esc(S.pet.name)}" maxlength="20" aria-label="Evcil hayvan adı">
+  const kind=PETS.find(x=>x[0]===S.pet.type)||PETS[0], tt=petTry&&petTry.t?PETS.find(x=>x[0]===petTry.t):null, ta=petTry&&'a' in petTry?petTry.a:null;
+  const acc=ta!=null?ta:S.pet.acc, tryLv=tt?tt[3]:ta!=null?(PET_ACC.find(x=>x[0]===ta)||[0,0,1])[2]:0;
+  const stages=PET_STAGES.map(([lv,n],i)=>`<div class="pst${i===p.st?' cur':lv<=L?' done':''}"><span>${['🥚','🐣',kind[1],kind[1],kind[1]][i]}</span><b>${n}</b><small>Lv ${lv}</small></div>`).join('');
+  const card=(sel,lock,tried,e,n,lv,attrs)=>`<button class="pk-card${sel?' on':''}${lock?' lock':''}${tried?' try':''}" ${attrs}>
+      <span class="pk-e">${e}</span><b>${esc(n)}</b>
+      <span class="pk-tag">${tried?'Deneniyor…':sel?'✓ Seçili':lock?`🔒 Lv ${lv} · ${lv-L} seviye kaldı`:'Seç'}</span>
+      ${lock?`<span class="track"><i style="width:${Math.round(L/lv*100)}%"></i></span>`:''}</button>`;
+  const typeOpen=PETS.filter(x=>x[3]<=L).length, accOpen=PET_ACC.filter(x=>x[2]<=L).length;
+  const grid=petTab==='type'
+    ?PETS.map(([t,e,n,lv])=>card(S.pet.type===t&&!tt,L<lv,tt&&tt[0]===t,e,n,lv,`data-a="petType" data-t="${t}"`)).join('')
+    :[['','✖️','Yok',1],...PET_ACC.map(([e,n,lv])=>[e,e,n,lv])].map(([v,e,n,lv])=>card(S.pet.acc===v&&ta==null,L<lv,ta===v,e,n,lv,`data-a="petAcc" data-v="${v}"`)).join('');
+  return `<div class="card glass rise pet-card ${p.mood}" id="petBox" style="--i:2"><div class="chead"><h3>🐾 Evcil Dostun</h3><span class="sub">Seviye ${L} · ${p.stage}${p.next?` · Seviye ${p.next[0]}'de ${p.next[1]}`:' · son aşama'}</span></div>
+    <div class="pet-row"><button class="pet-big${tt||ta!=null?' trying':''}" data-a="petPat" aria-label="Sev"><span class="pet-e st${tt?3:p.st}">${tt?tt[1]:petEmoji(p.st)}</span>${acc?`<span class="pet-acc">${esc(acc)}</span>`:''}${tt?'':petKindHTML(p.st)}${tt||ta!=null?`<span class="pet-try">🔒 Deneme · Lv ${tryLv}'de açılır</span>`:p.mood==='sad'?'<span class="pet-fx">💧</span>':p.mood==='happy'?'<span class="pet-fx">💕</span>':''}</button>
+      <div style="flex:1;min-width:200px"><div class="pet-id"><input class="pet-name" data-pet="name" value="${esc(S.pet.name)}" maxlength="20" aria-label="Evcil hayvan adı"><span class="sub">· ${esc(kind[2])}</span></div>
         <p class="pet-say">“${esc(petMsg(p))}”</p>
         ${bar('💖 Mutluluk',p.happy,330)}${bar('🍖 Tokluk',Math.round(p.food*100),38)}${bar(`🤝 Bağ${p.bondLv?` ×${p.bondLv+1}`:''}`,p.bond,200)}${bar('⚡ Enerji',p.energy,145)}</div></div>
     <div class="pet-acts"><button class="btn ghost" data-a="petPat">🤲 Sev</button><button class="btn ghost" data-a="petFeed">🍖 Ödül maması</button><button class="btn ghost" data-a="petPlay">🎾 Oyna</button></div>
-    <span class="label">Tür · ${PETS.length}</span>
-    <div class="chips">${PETS.map(([t,e,n,lv])=>{ const lock=L<lv; return `<button class="chip${S.pet.type===t?' on':''}${lock?' lock':''}" data-a="petType" data-t="${t}"${lock?` disabled data-tip="Seviye ${lv}'te açılır"`:''}>${lock?'🔒':e} ${n}${lock?` <small>Lv ${lv}</small>`:''}</button>`; }).join('')}</div>
-    <span class="label">Aksesuar · ${PET_ACC.length}</span>
-    <div class="chips">${PET_ACC.map(([e,n,lv])=>{ const lock=L<lv; return `<button class="chip${S.pet.acc===e?' on':''}${lock?' lock':''}" data-a="petAcc" data-v="${e}"${lock?` disabled data-tip="Seviye ${lv}'te açılır"`:''}>${lock?'🔒':e} ${n}${lock?` <small>Lv ${lv}</small>`:''}</button>`; }).join('')}</div>
-    <p class="hint">Alışkanlıklarını yaptıkça doyar ve mutlu olur; seviye atladıkça büyür. Sevdikçe, oynadıkça bağınız güçlenir.</p></div>`;
+    <span class="label">Büyüme yolu</span><div class="pst-row">${stages}</div>
+    <div class="pet-tabs"><button class="${petTab==='type'?'on':''}" data-a="petTab" data-t="type">Tür · ${typeOpen}/${PETS.length} açık</button><button class="${petTab==='acc'?'on':''}" data-a="petTab" data-t="acc">Aksesuar · ${accOpen}/${PET_ACC.length} açık</button></div>
+    <div class="pk-cards">${grid}</div>
+    <p class="hint">Kilitli bir türe ya da aksesuara dokununca dostunun üstünde deneyebilirsin; açılınca kalıcı olarak seçersin. Alışkanlıklarını yaptıkça doyar, seviye atladıkça büyür.</p></div>`;
 }
 const refreshPet=()=>{ const b=$('#petBox'); if(b){ const t=document.createElement('div'); t.innerHTML=petCard(); t.firstElementChild.classList.remove('rise'); b.replaceWith(t.firstElementChild); } };
 // bağ artınca başarım eşiklerinde kontrol (her sevmede tüm hesapları yenilemeye gerek yok)
@@ -522,8 +534,13 @@ const XA={
   petPlay:el=>{ const tk=todayKey();
     if(S.pet.played===tk){ toast('😴 Bugün çok oynadık, biraz dinlensin'); return; }
     S.pet.played=tk; petBond(3); refreshPet(); const r=el.getBoundingClientRect(); burst(r.left+r.width/2,r.top,18,50); floatText(r.left+r.width/2,r.top,'🎾 +3 bağ'); sfx('pop',4); toast(`🎾 Yakaladı! ${S.pet.name} çok eğlendi`); },
-  petType:el=>{ const p=PETS.find(x=>x[0]===el.dataset.t); if(!p||xpInfo().L<p[3]) return; S.pet.type=p[0]; save(); refreshPet(); sfx('tick'); },
-  petAcc:el=>{ const v=el.dataset.v, a=PET_ACC.find(x=>x[0]===v); if(!a||xpInfo().L<a[2]) return; const had=!S.pet.acc; S.pet.acc=S.pet.acc===v?'':v; save(); if(had&&S.pet.acc){ rev++; checkAch(); } refreshPet(); sfx('tick'); },
+  petTab:el=>{ petTab=el.dataset.t; petTry=null; refreshPet(); },
+  petType:el=>{ const p=PETS.find(x=>x[0]===el.dataset.t); if(!p) return;
+    if(xpInfo().L<p[3]){ petTry=petTry&&petTry.t===p[0]?null:{t:p[0]}; refreshPet(); sfx('tick'); return; } // kilitli: yalnızca dene
+    petTry=null; S.pet.type=p[0]; save(); refreshPet(); sfx('tick'); },
+  petAcc:el=>{ const v=el.dataset.v, a=PET_ACC.find(x=>x[0]===v); if(v&&!a) return;
+    if(a&&xpInfo().L<a[2]){ petTry=petTry&&petTry.a===v?null:{a:v}; refreshPet(); sfx('tick'); return; }
+    petTry=null; const had=!S.pet.acc; S.pet.acc=v; save(); if(had&&S.pet.acc){ rev++; checkAch(); } refreshPet(); sfx('tick'); },
   avTab:el=>{ avTab=el.dataset.f; const b=$('#avBox'); if(b){ const t=document.createElement('div'); t.innerHTML=avatarCard(); t.firstElementChild.classList.remove('rise'); b.replaceWith(t.firstElementChild); } },
   avSet:el=>{ const f=el.dataset.f, v=el.dataset.v, it=(AV[f]||[,[]])[1].find(i=>i[0]===v);
     if(v&&(!it||!reqOk(it[1],xpInfo().L))) return; const hat=f==='hat'&&v&&!S.avatar.hat; S.avatar[f]=v; save(); if(hat){ rev++; checkAch(); } XA.avTab({dataset:{f}}); sfx('tick'); },
