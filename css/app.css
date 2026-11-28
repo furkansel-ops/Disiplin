@@ -967,3 +967,17 @@ button,.cell,.tcard,.tab{-webkit-tap-highlight-color:transparent}
 .pk-card.lock .pk-e{filter:brightness(0) invert(.35)}
 .pk-card.try{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 9%,transparent)}.pk-card.try .pk-e{filter:none}.pk-card.try .pk-tag{color:var(--gold)}
 .pk-card .track{width:100%;height:5px}.pk-card .track i{background:var(--accent);transition:none}
+
+/* ===== dost sahnesi: aksesuar ve efekt dostla birlikte sallanır, altta gölge ve tür etiketi ===== */
+.pet-stage{display:flex;flex-direction:column;align-items:center;gap:4px;flex:none}
+.pet-w{animation:petIdle 3s ease-in-out infinite;transform-origin:50% 90%}
+.pet-w>.pet-e{animation:none !important}
+.pet-w.jump{animation:petJump .6s cubic-bezier(.34,1.56,.64,1)}
+.sad .pet-w{animation:petSad 3s ease-in-out infinite}
+.pet-big .pet-w{font-size:84px;line-height:1;z-index:1}
+.pet-big .pet-w.s0{font-size:76px}.pet-big .pet-w.s1{font-size:66px}.pet-big .pet-w.s2{font-size:80px}.pet-big .pet-w.s3{font-size:92px}.pet-big .pet-w.s4{font-size:104px}
+.pet-big .pet-w>.pet-e{font-size:1em}
+.pet-big .pet-w>.pet-acc{top:-.2em;left:50%;right:auto;margin-left:-.21em;font-size:.42em;animation:none}
+.pet-big .pet-w>.pet-fx{position:absolute;top:-.02em;right:-.32em;font-size:.3em;animation:floatUp 2.4s ease-in-out infinite}
+.pet-shadow{position:absolute;bottom:18px;left:50%;width:86px;height:12px;margin-left:-43px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.5),transparent);pointer-events:none}
+.pet-cap{padding:4px 11px;border-radius:999px;background:var(--cell);border:1px solid var(--border);font-size:12px;font-weight:700;color:var(--muted);white-space:nowrap}

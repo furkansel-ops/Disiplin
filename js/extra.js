@@ -27,9 +27,8 @@ function petState(){
     mood:happy>=70?'happy':happy>=40?'ok':'sad',food:td.p,left:td.s-td.c};
 }
 const petEmoji=st=>st===0?'🥚':(PETS.find(p=>p[0]===S.pet.type)||PETS[0])[1];
-// aksesuar yumurta aşamasında da görünür; yumurtada seçilen tür küçük rozetle gösterilir
+// aksesuar yumurta aşamasında da görünür
 const petAccHTML=()=>S.pet.acc?`<span class="pet-acc">${esc(S.pet.acc)}</span>`:'';
-const petKindHTML=st=>st===0?`<span class="pet-kind" title="${esc((PETS.find(p=>p[0]===S.pet.type)||PETS[0])[2])} yumurtası">${(PETS.find(p=>p[0]===S.pet.type)||PETS[0])[1]}</span>`:'';
 function petMsg(p){
   if(p.st===0) return `Yumurtam çatlamak üzere… Seviye ${PET_STAGES[1][0]}'te çıkacağım! 🥚`;
   if(p.food>=1) return 'Bugün harikaydın! Karnım tok, çok mutluyum 💕';
@@ -54,7 +53,7 @@ function petCard(){
     ?PETS.map(([t,e,n,lv])=>card(S.pet.type===t&&!tt,L<lv,tt&&tt[0]===t,e,n,lv,`data-a="petType" data-t="${t}"`)).join('')
     :[['','✖️','Yok',1],...PET_ACC.map(([e,n,lv])=>[e,e,n,lv])].map(([v,e,n,lv])=>card(S.pet.acc===v&&ta==null,L<lv,ta===v,e,n,lv,`data-a="petAcc" data-v="${v}"`)).join('');
   return `<div class="card glass rise pet-card ${p.mood}" id="petBox" style="--i:2"><div class="chead"><h3>🐾 Evcil Dostun</h3><span class="sub">Seviye ${L} · ${p.stage}${p.next?` · Seviye ${p.next[0]}'de ${p.next[1]}`:' · son aşama'}</span></div>
-    <div class="pet-row"><button class="pet-big${tt||ta!=null?' trying':''}" data-a="petPat" aria-label="Sev"><span class="pet-e st${tt?3:p.st}">${tt?tt[1]:petEmoji(p.st)}</span>${acc?`<span class="pet-acc">${esc(acc)}</span>`:''}${tt?'':petKindHTML(p.st)}${tt||ta!=null?`<span class="pet-try">🔒 Deneme · Lv ${tryLv}'de açılır</span>`:p.mood==='sad'?'<span class="pet-fx">💧</span>':p.mood==='happy'?'<span class="pet-fx">💕</span>':''}</button>
+    <div class="pet-row"><div class="pet-stage"><button class="pet-big${tt||ta!=null?' trying':''}" data-a="petPat" aria-label="Sev"><span class="pet-w s${tt?3:p.st}"><span class="pet-e st${tt?3:p.st}">${tt?tt[1]:petEmoji(p.st)}</span>${acc?`<span class="pet-acc">${esc(acc)}</span>`:''}${!tt&&ta==null&&p.st>0&&p.mood!=='ok'?`<span class="pet-fx">${p.mood==='sad'?'💧':'💕'}</span>`:''}</span><span class="pet-shadow"></span>${tt||ta!=null?`<span class="pet-try">🔒 Deneme · Lv ${tryLv}'de açılır</span>`:''}</button>${!tt&&p.st===0?`<span class="pet-cap">${kind[1]} ${esc(kind[2])} yumurtası</span>`:''}</div>
       <div style="flex:1;min-width:200px"><div class="pet-id"><input class="pet-name" data-pet="name" value="${esc(S.pet.name)}" maxlength="20" aria-label="Evcil hayvan adı"><span class="sub">· ${esc(kind[2])}</span></div>
         <p class="pet-say">“${esc(petMsg(p))}”</p>
         ${bar('💖 Mutluluk',p.happy,330)}${bar('🍖 Tokluk',Math.round(p.food*100),38)}${bar(`🤝 Bağ${p.bondLv?` ×${p.bondLv+1}`:''}`,p.bond,200)}${bar('⚡ Enerji',p.energy,145)}</div></div>
@@ -526,7 +525,7 @@ function vacationHTML(){
 
 /* ---------- eylemler ---------- */
 const XA={
-  petPat:el=>{ const e=(el.closest('.pet-card')||el).querySelector('.pet-e'); if(e){ e.classList.remove('jump'); void e.offsetWidth; e.classList.add('jump'); } const r=el.getBoundingClientRect(); burst(r.left+r.width/2,r.top+20,10,330); sfx('pop',3); floatText(r.left+r.width/2,r.top,'💕'); petBond(1); },
+  petPat:el=>{ const w=el.closest('.pet-card')||el, e=w.querySelector('.pet-w')||w.querySelector('.pet-e'); if(e){ e.classList.remove('jump'); void e.offsetWidth; e.classList.add('jump'); } const r=el.getBoundingClientRect(); burst(r.left+r.width/2,r.top+20,10,330); sfx('pop',3); floatText(r.left+r.width/2,r.top,'💕'); petBond(1); },
   petFeed:el=>{ const tk=todayKey();
     if(S.pet.fed===tk){ toast('😋 Bugünkü ödül mamasını yedi, yarın yine!'); return; }
     if(!(S.checks[tk]||[]).length){ toast('🍖 Önce bir alışkanlık yap, mamayı birlikte hak edelim'); return; }
