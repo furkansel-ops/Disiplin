@@ -981,3 +981,5 @@ button,.cell,.tcard,.tab{-webkit-tap-highlight-color:transparent}
 .pet-big .pet-w>.pet-fx{position:absolute;top:-.02em;right:-.32em;font-size:.3em;animation:floatUp 2.4s ease-in-out infinite}
 .pet-shadow{position:absolute;bottom:18px;left:50%;width:86px;height:12px;margin-left:-43px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.5),transparent);pointer-events:none}
 .pet-cap{padding:4px 11px;border-radius:999px;background:var(--cell);border:1px solid var(--border);font-size:12px;font-weight:700;color:var(--muted);white-space:nowrap}
+/* dost ve avatar alt alta tam genişlik: yan yana iken kısa kart uzunun boyuna uzayıp boş kalıyordu */
+.rw-col{display:grid;gap:16px;margin-bottom:16px}

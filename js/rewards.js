@@ -210,7 +210,7 @@ function renderRewards(){
         <div class="lvl-bar"><i data-w="${x.cur/x.need*100}%"></i></div>
         <span class="sub">${fmt(x.cur)} / ${fmt(x.need)} XP · Seviye ${x.L+1} için ${fmt(x.need-x.cur)} XP${nt?` · sıradaki ünvan: “${nt[1]}” (Lv ${nt[0]})`:''}${nr?` · sıradaki ödül: ${nr}`:''}</span>
         <div class="xpgrid">${[['Tikler',x.base],['Kombo',x.combo],['Mükemmel gün',x.perfect],['Günlük görev',x.quest],['Haftalık görev',x.week],['Boss',x.boss],['Başarımlar',x.ach],['Hedefler',x.goals],['Meydan okuma',x.chal]].map(([l,v])=>`<span>${l}<b data-count="${v}">0</b></span>`).join('')}</div></div></div>
-    <div class="igrid">${petCard()}${avatarCard()}</div>
+    <div class="rw-col">${petCard()}${avatarCard()}</div>
     ${chalSection()}
     <div class="igrid">
       <div class="card glass rise" style="--i:2"><div class="chead"><h3>🗓️ Bugünün Görevleri</h3><span class="sub">Her biri +20 XP · her gün yenilenir</span></div>
