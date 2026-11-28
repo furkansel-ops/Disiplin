@@ -902,7 +902,9 @@ button,.cell,.tcard,.tab{-webkit-tap-highlight-color:transparent}
 .ach.got .ach-p{color:var(--t)}
 /* evcil dost */
 .pet-card>.label{display:block;margin:12px 0 6px}
-.pet-acc{position:absolute;top:10%;right:16%;font-size:34px;pointer-events:none;animation:petIdle 3s ease-in-out infinite}
+.pet-acc{position:absolute;top:2%;left:calc(50% - 18px);font-size:34px;line-height:1;pointer-events:none;animation:petIdle 3s ease-in-out infinite}
+.pet-w{position:relative;display:inline-block}.pet-w .pet-acc{font-size:17px;top:-8px;left:calc(50% - 9px)}
+.pet-kind{position:absolute;bottom:12px;right:14px;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-size:24px;background:var(--solid);border:2px solid var(--border-2);pointer-events:none}
 .pet-acts{display:flex;gap:8px;margin-top:10px}.pet-acts .btn{flex:1;justify-content:center}
 /* avatar */
 .av-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:6px}

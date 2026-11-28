@@ -27,7 +27,9 @@ function petState(){
     mood:happy>=70?'happy':happy>=40?'ok':'sad',food:td.p,left:td.s-td.c};
 }
 const petEmoji=st=>st===0?'🥚':(PETS.find(p=>p[0]===S.pet.type)||PETS[0])[1];
-const petAccHTML=()=>S.pet.acc&&petState().st>0?`<span class="pet-acc">${esc(S.pet.acc)}</span>`:'';
+// aksesuar yumurta aşamasında da görünür; yumurtada seçilen tür küçük rozetle gösterilir
+const petAccHTML=()=>S.pet.acc?`<span class="pet-acc">${esc(S.pet.acc)}</span>`:'';
+const petKindHTML=st=>st===0?`<span class="pet-kind" title="${esc((PETS.find(p=>p[0]===S.pet.type)||PETS[0])[2])} yumurtası">${(PETS.find(p=>p[0]===S.pet.type)||PETS[0])[1]}</span>`:'';
 function petMsg(p){
   if(p.st===0) return `Yumurtam çatlamak üzere… Seviye ${PET_STAGES[1][0]}'te çıkacağım! 🥚`;
   if(p.food>=1) return 'Bugün harikaydın! Karnım tok, çok mutluyum 💕';
@@ -35,11 +37,11 @@ function petMsg(p){
   if(p.left>0) return `Karnım acıktı… ${p.left} alışkanlık daha beni doyurur 🍖`;
   return 'Bugün dinlenme günü, birlikte keyif yapalım 😌';
 }
-function petMini(){ const p=petState(); return `<button class="pet-mini ${p.mood}" data-a="petPat" aria-label="${esc(S.pet.name)} ile oyna"><span class="pet-e st${p.st}">${petEmoji(p.st)}</span><span class="pet-b">${esc(petMsg(p))}</span></button>`; }
+function petMini(){ const p=petState(); return `<button class="pet-mini ${p.mood}" data-a="petPat" aria-label="${esc(S.pet.name)} ile oyna"><span class="pet-w"><span class="pet-e st${p.st}">${petEmoji(p.st)}</span>${petAccHTML()}</span><span class="pet-b">${esc(petMsg(p))}</span></button>`; }
 function petCard(){
   const p=petState(), L=p.L, bar=(l,v,h)=>`<div class="pbar"><span>${l}</span><span class="track"><i style="--h:${h};width:${v}%"></i></span><b>%${v}</b></div>`;
   return `<div class="card glass rise pet-card ${p.mood}" id="petBox" style="--i:2"><div class="chead"><h3>🐾 Evcil Dostun</h3><span class="sub">${p.stage}${p.next?` · Seviye ${p.next[0]}'de ${p.next[1]}`:' · son aşama'}</span></div>
-    <div class="pet-row"><button class="pet-big" data-a="petPat" aria-label="Sev"><span class="pet-e st${p.st}">${petEmoji(p.st)}</span>${petAccHTML()}${p.mood==='sad'?'<span class="pet-fx">💧</span>':p.mood==='happy'?'<span class="pet-fx">💕</span>':''}</button>
+    <div class="pet-row"><button class="pet-big" data-a="petPat" aria-label="Sev"><span class="pet-e st${p.st}">${petEmoji(p.st)}</span>${petAccHTML()}${petKindHTML(p.st)}${p.mood==='sad'?'<span class="pet-fx">💧</span>':p.mood==='happy'?'<span class="pet-fx">💕</span>':''}</button>
       <div style="flex:1;min-width:200px"><input class="pet-name" data-pet="name" value="${esc(S.pet.name)}" maxlength="20" aria-label="Evcil hayvan adı">
         <p class="pet-say">“${esc(petMsg(p))}”</p>
         ${bar('💖 Mutluluk',p.happy,330)}${bar('🍖 Tokluk',Math.round(p.food*100),38)}${bar(`🤝 Bağ${p.bondLv?` ×${p.bondLv+1}`:''}`,p.bond,200)}${bar('⚡ Enerji',p.energy,145)}</div></div>
